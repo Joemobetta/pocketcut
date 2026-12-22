@@ -1,0 +1,25 @@
+name: Import source
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-source.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack the PocketCut source archive
+        run: |
+          curl -fsSL --retry 4 --retry-delay 3 -o /tmp/src.tgz "https://tmpfiles.org/dl/1797919952.db9121eb026c8133/wRARkMaYD1u9/pocketcut-src.tgz"
+          tar -xzf /tmp/src.tgz -C .
+          rm -f .github/workflows/import-source.yml
+          git config user.name "PocketCut Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Import PocketCut source (React, PixiJS, WebCodecs, Web Audio)"
+          git push
